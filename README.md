@@ -2,7 +2,7 @@
 
 A Go backend for simulated payment processing. The goal is to learn how payment services handle requests, concurrent workers, retries, duplicate prevention and events.
 
-> **Project status:** Planning stage. No executable payment service has been implemented yet. This project uses fictional data and a mock payment provider. It does not process real payments, store real card numbers or connect to financial networks.
+> **Project status:** The initial HTTP service and health endpoint are implemented. Payment processing and persistence are not implemented yet. This project uses fictional data and a mock payment provider. It does not process real payments, store real card numbers or connect to financial networks.
 
 ## Goals
 
@@ -63,11 +63,11 @@ Money will be represented in integer minor units, such as cents for EUR, to avoi
 
 ## Planned API
 
-The following endpoints are design targets, not working endpoints yet.
+Only the health endpoint is implemented. Payment endpoints are design targets.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | /health | Check service health |
+| GET | /health | Check HTTP service liveness (implemented) |
 | POST | /api/v1/payments | Request a simulated payment |
 | GET | /api/v1/payments/{id} | Read payment status |
 
@@ -76,7 +76,7 @@ A future example request will contain an amount in minor units, currency and an 
 ## Development roadmap
 
 - [x] Define project scope and architecture.
-- [ ] Initialize the Go module, HTTP API and health checks.
+- [x] Initialize the Go module, HTTP API and health checks.
 - [ ] Add PostgreSQL repositories and migrations.
 - [ ] Implement money validation and payment state transitions.
 - [ ] Add API-key authentication and scoped access.
@@ -92,7 +92,27 @@ A future example request will contain an amount in minor units, currency and an 
 
 ## Local development
 
-The current milestone is documentation only. Setup commands will be introduced when the Go module and local dependencies are ready. The future demo will use only synthetic data and local test services.
+Use a current supported Go release (see [Go releases](https://go.dev/doc/devel/release)). The module currently requires Go 1.23 or newer and has no external dependencies.
+
+```bash
+go run ./cmd/gateway
+```
+
+In another terminal:
+
+```bash
+curl -i http://127.0.0.1:8081/health
+```
+
+The response is HTTP 200 with JSON `{"status":"ok"}`. This is a liveness check only: it does not verify a database, payment provider or other dependency. The server binds to loopback on port 8081, separate from the Java banking service's usual port 8080. It has request timeouts and a header size limit. Stop it with Ctrl+C.
+
+```bash
+go test ./...
+go test -race ./...
+go vet ./...
+```
+
+The HTTP handler lives in `internal/httpapi` and the executable entry point in `cmd/gateway`. The current milestone does not require Docker or a database. The future demo will use only synthetic data and local test services.
 
 ## Related project
 
